@@ -20,7 +20,8 @@
 # WHERE chem.sampletype::text = 'Result'::text AND chem.labreplicate = 1 AND (chem.fieldduplicate = ANY (ARRAY[0, 1])) AND chem.analytename::text <> 'Fines'::text AND lower(chem.analytename::text) !~~ 'phi%'::text AND chem.analytename::text !~ '^SEM'::text AND (chem.stationid::text <> ALL (ARRAY['B23-B1'::character varying::text, 'B23-SONGS Unit 2'::character varying::text, 'B23-12148'::character varying::text, 'B23-12150'::character varying::text, 'B23-13260'::character varying::text, 'B23-12363'::character varying::text, 'B23-12364'::character varying::text, 'B23-12366'::character varying::text, 'B23-12368'::character varying::text, 'B23-12369'::character varying::text]))
 # ORDER BY chem.surveyyear, chem.stationid, chem.analytename, chem.result, chem.units;
 
-# expected output is produced by the R package as of version 0.9.5
+# expected output is produced by the R package as of version 1.0.1, with dieldrin included as a
+# single analyte and halves rounded up (janitor::round_half_up)
 
 test_that("chemdata_prep reproduces the expected preprocessed output", {
   rawchem     <- load_fixture("rawchem.rds")
