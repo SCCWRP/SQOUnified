@@ -2159,8 +2159,8 @@ chemdata_prep <- function(chemdata_prep.input, logfile = file.path(getwd(), 'log
 
 
 
-  # ---- Step 12: If all are non detects in the group, assign it the max of the RLs ----
-  writelog("\n#### Step 12: If all are non detects in the group, assign it the max of the RLs", logfile = logfile, verbose = verbose)
+  # ---- Step 12: If all are non detects in the group, assign it the max of the RLs (times 1.72 for PCBs) ----
+  writelog("\n#### Step 12: If all are non detects in the group, assign it the max of the RLs (times 1.72 for PCBs)", logfile = logfile, verbose = verbose)
 
   # Actually execute the code
   chemdata.step12 <- chemdata.step11 %>%
@@ -2175,6 +2175,8 @@ chemdata_prep <- function(chemdata_prep.input, logfile = file.path(getwd(), 'log
         # Single analytes already had non-detect handling in Step 10 - pass through as-is
         first(compound) %in% single_analytes ~ first(result),
         sum(result, na.rm = T) != 0 ~ sum(result, na.rm = T),
+        # INVESTIGATION: every PCB is a non-detect - apply the same 1.72 factor to the highest RL
+        first(compound) == "PCBs_total" & max(rl) > 0 ~ 1.72 * max(rl),
         max(rl) > 0 ~ max(rl),
         TRUE ~ NA_real_
       )
@@ -2198,6 +2200,8 @@ chemdata_prep <- function(chemdata_prep.input, logfile = file.path(getwd(), 'log
           result = case_when(
             first(compound) %in% single_analytes ~ first(result),
             sum(result, na.rm = T) != 0 ~ sum(result, na.rm = T),
+            # INVESTIGATION: every PCB is a non-detect - apply the same 1.72 factor to the highest RL
+            first(compound) == "PCBs_total" & max(rl) > 0 ~ 1.72 * max(rl),
             max(rl) > 0 ~ max(rl),
             TRUE ~ NA_real_
           )
